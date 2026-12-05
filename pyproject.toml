@@ -1,0 +1,52 @@
+[project]
+name = "nevis"
+version = "0.1.0"
+description = "Nevis Search API: client and document search for Nevis Wealth"
+authors = [
+    { name = "Rafał Stępień", email = "rstepien095@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "email-validator>=2.4.0",
+    "fastapi>=0.165.1",
+    "langchain-text-splitters>=1.2.0",
+    "openai>=3.65.0",
+    "pgvector>=0.5.1",
+    "redis>=8.2.0",
+    "sqlalchemy[asyncio]>=2.0",
+    "tenacity>=9.2.1",
+    "tiktoken>=0.14.0",
+    "uvicorn>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.14,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+    "testcontainers>=4.15.0",
+]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true  # tests/unit and tests/integration share file names
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+warn_return_any = false  # response.json() and scalar_one() are untyped
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"  # allows same-named test files in unit/ and integration/
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

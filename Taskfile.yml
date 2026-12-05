@@ -1,0 +1,14 @@
+version: "3"
+
+tasks:
+  lint:
+    desc: Run linters (fixing what they can) and the type checker
+    cmds:
+      - uv run ruff check --fix .
+      - uv run ruff format .
+      - uv run mypy
+
+  test:
+    desc: Run all tests (integration tests need Docker); extra args go to pytest, e.g. task test -- tests/unit
+    cmds:
+      - uv run pytest {{.CLI_ARGS}}

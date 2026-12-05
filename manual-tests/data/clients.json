@@ -1,0 +1,23 @@
+[
+  {
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john.doe@neviswealth.com",
+    "description": "Prefers sustainable funds",
+    "social_links": ["https://linkedin.com/in/johnny-portfolio"]
+  },
+  {
+    "first_name": "Rafał",
+    "last_name": "Stępień",
+    "email": "rafal@neviswealth.com",
+    "description": "Long-term growth investor",
+    "social_links": ["https://linkedin.com/in/rafal-nevis"]
+  },
+  {
+    "first_name": "Anna",
+    "last_name": "Müller",
+    "email": "anna.mueller@example.ch",
+    "description": "Cross-border tax situation, Swiss resident",
+    "social_links": []
+  }
+]

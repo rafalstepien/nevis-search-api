@@ -1,0 +1,14 @@
+Zürcher Kantonalbank
+Account statement, 1 January 2024 to 31 March 2024
+
+Account holder: Anna Müller
+IBAN: CH44 0070 0110 0012 3456 7
+
+Opening balance: CHF 42,310.55
+12 Jan  Rent Seefeldstrasse 8       -2,400.00
+25 Jan  Salary Novartis AG          +8,950.00
+03 Feb  Transfer to savings          -5,000.00
+25 Feb  Salary Novartis AG          +8,950.00
+14 Mar  Health insurance premium      -489.30
+25 Mar  Salary Novartis AG          +8,950.00
+Closing balance: CHF 61,271.25

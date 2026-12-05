@@ -1,0 +1,9 @@
+[
+  {"client_email": "john.doe@neviswealth.com", "title": "Utility bill March 2024", "file": "documents/utility-bill.txt"},
+  {"client_email": "john.doe@neviswealth.com", "title": "Advisory fee invoice", "file": "documents/advisory-invoice.txt"},
+  {"client_email": "john.doe@neviswealth.com", "title": "Salary slip March 2024", "file": "documents/salary-slip.txt"},
+  {"client_email": "rafal@neviswealth.com", "title": "Passport copy", "file": "documents/passport-copy.txt"},
+  {"client_email": "rafal@neviswealth.com", "title": "Annual portfolio review 2024", "file": "documents/annual-portfolio-review.txt"},
+  {"client_email": "anna.mueller@example.ch", "title": "Bank account statement Q1 2024", "file": "documents/bank-statement.txt"},
+  {"client_email": "anna.mueller@example.ch", "title": "Tax return 2023", "file": "documents/tax-return.txt"}
+]

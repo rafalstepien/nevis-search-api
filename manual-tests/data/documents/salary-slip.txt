@@ -1,0 +1,12 @@
+Helvetia Engineering GmbH
+Salary slip for March 2024
+
+Employee: John Doe, employee number 4471
+Gross monthly salary: CHF 9,800.00
+Social security contributions (AHV/IV/EO): CHF 519.40
+Unemployment insurance (ALV): CHF 107.80
+Pension fund contribution: CHF 686.00
+Withholding tax: CHF 1,120.00
+Net amount paid to bank account: CHF 7,366.80
+
+Paid on 25 March 2024 to account CH93 0076 2011 6238 5295 7.

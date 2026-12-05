@@ -1,0 +1,14 @@
+{
+  "embedding": {
+    "provider": "openai",
+    "model": "text-embedding-3-small",
+    "dimensions": 1536
+  },
+  "cache": {
+    "provider": "redis"
+  },
+  "documents": {
+    "max_size_kb": 500,
+    "max_characters": 200000
+  }
+}

@@ -1,0 +1,12 @@
+Zurich Electric Utilities AG
+Electricity bill for the period 1 March 2024 to 31 March 2024.
+
+Customer: John Doe
+Billing address: Bahnhofstrasse 12, 8001 Zurich, Switzerland
+Service address: Bahnhofstrasse 12, 8001 Zurich, Switzerland
+Customer number: ZE-55-10293
+
+This bill confirms that the customer lives at the address above. Recent utility bills are accepted by banks and public authorities as evidence of residential address.
+
+Consumption: 342 kWh at CHF 0.27 per kWh. Network fee CHF 18.40. Total due CHF 110.74.
+Please pay by 30 April 2024 using the enclosed payment slip.

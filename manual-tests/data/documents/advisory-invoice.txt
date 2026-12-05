@@ -1,0 +1,12 @@
+Nevis Wealth Advisory
+Invoice INV-2024-0042
+
+Billed to: John Doe
+Invoice date: 5 April 2024
+Due date: 5 May 2024
+
+Quarterly portfolio advisory fee, Q1 2024: CHF 1,250.00
+VAT 8.1%: CHF 101.25
+Total: CHF 1,351.25
+
+Please quote INV-2024-0042 as the payment reference.
