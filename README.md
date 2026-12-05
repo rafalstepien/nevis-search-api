@@ -7,7 +7,7 @@ For the endpoint specs please see
 For the decision record please see
 [Architectural Decision Record](docs/adr.md)
 
-![High level design](high-level-design.png)
+![High level design](docs/high-level-design.png)
 
 
 ## Setup
