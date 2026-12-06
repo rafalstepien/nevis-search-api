@@ -1,8 +1,13 @@
 from httpx2 import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from nevis.api import create_app
-from nevis.infrastructure import FakeCache, FakeDatabase, FakeEmbedder
+from nevis.infrastructure import FakeCache, FakeEmbedder, PostgresDatabase
 from nevis.settings import DocumentSettings
+
+
+def unreachable_session() -> AsyncSession:
+    raise OSError("connection refused")
 
 
 async def test_health_reports_503_when_database_is_down() -> None:
@@ -11,7 +16,7 @@ async def test_health_reports_503_when_database_is_down() -> None:
         app=create_app(
             FakeEmbedder(),
             FakeCache(),
-            FakeDatabase(available=False),
+            PostgresDatabase(unreachable_session),
             document_settings,
         )
     )

@@ -1,3 +1,5 @@
+import threading
+
 import pytest
 from httpx2 import AsyncClient, Response
 from sqlalchemy import text
@@ -6,6 +8,7 @@ from tenacity import wait_none
 
 from nevis.infrastructure import FakeEmbedder
 from nevis.services import EMBED_RETRIES, embed_with_retry
+from nevis.services.upload import service as upload_service
 from nevis.settings import DocumentSettings
 
 UTILITY_BILL = {
@@ -86,6 +89,27 @@ async def test_chunks_embed_the_title_but_store_the_text_without_it(
     ).all()
     assert embedded == [f"Utility bill\n\n{chunk_text}" for chunk_text, _ in stored]
     assert all(title == "Utility bill" for _, title in stored)
+
+
+async def test_chunking_runs_off_the_event_loop_thread(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Chunking is 100+ ms of CPU work for a full-size document; on the event loop's
+    # thread it would stall every other request meanwhile.
+    chunking_threads: list[int] = []
+
+    def recording_chunk_text(text: str) -> list[str]:
+        chunking_threads.append(threading.get_ident())
+        return [text]
+
+    monkeypatch.setattr(upload_service, "chunk_text", recording_chunk_text)
+    client_id = await create_client(client)
+
+    response = await upload(client, client_id, UTILITY_BILL)
+
+    assert response.status_code == 201, response.text
+    assert chunking_threads
+    assert chunking_threads[0] != threading.get_ident()
 
 
 async def test_upload_for_missing_client_returns_404(

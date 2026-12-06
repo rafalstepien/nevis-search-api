@@ -243,18 +243,22 @@ async def test_search_works_when_the_cache_is_down(
     assert embedder.calls[-1] == ["address proof"]
 
 
-async def test_embedder_down_returns_keyword_results_only(
-    client: AsyncClient, embedder: FakeEmbedder
+@pytest.mark.parametrize("failure", ["unavailable", "rejected"])
+async def test_embedder_failure_returns_keyword_results_only(
+    client: AsyncClient, embedder: FakeEmbedder, failure: str
 ) -> None:
     client_id = await create_client(client)
     bill_id = await upload(client, client_id, UTILITY_BILL)
-    embedder.fail_times = 1
+    if failure == "unavailable":
+        embedder.fail_times = 1
+    else:
+        embedder.rejects = True
 
     found = await search(client, "INV-2024-0042")
 
     assert ids(found) == [bill_id]
     assert found[0]["score"] == pytest.approx(1 / 61)  # first in the keyword ranking
-    assert embedder.fail_times == 0  # the search did try the embedder
+    assert embedder.calls[-1] == ["inv-2024-0042"]  # the search did try the embedder
 
 
 async def test_nonsense_query_finds_nothing(client: AsyncClient) -> None:
