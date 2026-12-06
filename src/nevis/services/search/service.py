@@ -106,7 +106,9 @@ class SearchService:
         # Case and spacing don't change the meaning, so such variants share one entry.
         text = " ".join(query.lower().split())
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        key = f"embedding:{self._embedder.model}:{digest}"
+        # Model and size both shape the vector, so a change to either misses old entries.
+        embedder = self._embedder
+        key = f"embedding:{embedder.model}:{embedder.dimensions}:{digest}"
 
         try:
             cached = await self._cache.get(key)

@@ -17,8 +17,21 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+# Must match the vector column in the migrations and the configured embedding size.
 EMBEDDING_DIMENSIONS = 1536
 TSV_EXPRESSION = "to_tsvector('simple', document_title || ' ' || chunk_text)"
+
+
+def check_embedding_dimensions(dimensions: int) -> None:
+    """Fails fast at startup when the configured embedding size does not fit the
+    vector column: otherwise every document search fails with a 500, keyword results
+    included, and the error does not point to the cause."""
+    if dimensions != EMBEDDING_DIMENSIONS:
+        raise RuntimeError(
+            f"embedding.dimensions is {dimensions}, but the chunks.embedding column "
+            f"holds {EMBEDDING_DIMENSIONS}: changing it needs a migration and "
+            "re-embedding every chunk"
+        )
 
 
 class Base(DeclarativeBase):

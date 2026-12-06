@@ -10,6 +10,7 @@ from nevis.infrastructure import (
     OpenAIEmbedder,
     PostgresDatabase,
     RedisCache,
+    check_embedding_dimensions,
 )
 from nevis.ports import Cache, Database, Embedder
 from nevis.settings import CacheSettings, EmbeddingSettings, load_settings
@@ -44,6 +45,7 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
 settings = load_settings()
+check_embedding_dimensions(settings.embedding.dimensions)
 app = create_app(
     _build_embedder(settings.embedding),
     _build_cache(settings.cache),

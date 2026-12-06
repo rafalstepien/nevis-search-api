@@ -2,6 +2,7 @@
 unit vector (cosine similarity ~0 to anything else) unless the test pins a vector in
 `embedder.vectors`, so semantic matches happen only where a test sets them up."""
 
+import hashlib
 from typing import Any
 
 import pytest
@@ -136,6 +137,15 @@ async def test_cache_miss_calls_the_embedder_once_and_stores_the_vector(
 
     assert embedder.calls == [["address proof"]]
     assert len(cache.sets) == 1
+
+
+async def test_cache_key_holds_the_embedding_model_and_dimensions(
+    client: AsyncClient, cache: FakeCache
+) -> None:
+    await search(client, "address proof")
+
+    digest = hashlib.sha256(b"address proof").hexdigest()
+    assert cache.sets == [f"embedding:text-embedding-3-small:1536:{digest}"]
 
 
 async def test_cache_hit_does_not_call_the_embedder(
