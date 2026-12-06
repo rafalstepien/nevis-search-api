@@ -35,8 +35,9 @@ class OpenAIEmbedder:
 
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         # shortcut: one request per call; fine for the 200k-character document cap
-        # (~50k tokens), split into batches if inputs could pass OpenAI's per-request
-        # limits (2048 inputs, 300k tokens).
+        # (~50k tokens, plus overlap) and the 300-character title repeated in each of
+        # up to ~240 chunks (~20k tokens). Split into batches if inputs could pass
+        # OpenAI's per-request limits (2048 inputs, 300k tokens).
         logger.info("openai embed: %d texts with %s", len(texts), self._model)
         started = time.monotonic()
         try:

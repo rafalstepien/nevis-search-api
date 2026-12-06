@@ -352,6 +352,7 @@
                 "properties": {
                     "title": {
                         "type": "string",
+                        "maxLength": 300,
                         "minLength": 1,
                         "pattern": "\\S",
                         "title": "Title"

@@ -107,6 +107,19 @@ async def test_upload_with_wrong_payload_returns_422(client: AsyncClient) -> Non
     assert response.status_code == 422
 
 
+async def test_upload_with_too_long_title_returns_422(
+    client: AsyncClient, embedder: FakeEmbedder
+) -> None:
+    client_id = await create_client(client)
+
+    response = await upload(
+        client, client_id, {"title": "x" * 301, "content": "Invoice INV-2024-0042."}
+    )
+
+    assert response.status_code == 422
+    assert embedder.calls == []
+
+
 async def test_upload_with_too_many_characters_returns_413(
     client: AsyncClient, document_settings: DocumentSettings
 ) -> None:

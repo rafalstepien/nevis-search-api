@@ -39,8 +39,13 @@ class CreateClientRequest(BaseModel):
     social_links: list[str] = []
 
 
+MAX_TITLE_CHARACTERS = 300
+
+
 class CreateDocumentRequest(BaseModel):
-    title: str = Field(min_length=1, pattern=r"\S")
+    # The title is embedded with every chunk, so its length counts once per chunk
+    # toward the embedder's per-request token limit.
+    title: str = Field(min_length=1, max_length=MAX_TITLE_CHARACTERS, pattern=r"\S")
     content: str = Field(min_length=1, pattern=r"\S")
 
 

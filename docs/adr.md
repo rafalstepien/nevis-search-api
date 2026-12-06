@@ -57,7 +57,7 @@ Document search path
 - 4.5: Search Service runs semantic + keyword search against Postgres that returns matching documents, Search Service uses RRF to merge rankings and return documents to the API
 
 Components of the app:
-1. API ([spec](openapi.json)): validates the request and routes to relevant downstream service. The initial design for `/search` endpoint was extended with `type` and `limit` params. API is capped with max document size equal to 500KB plain UTF-8 or 200k characters (~50k tokens) to avoid unexpected cost blowup.
+1. API ([spec](openapi.json)): validates the request and routes to relevant downstream service. The initial design for `/search` endpoint was extended with `type` and `limit` params. API is capped with max document size equal to 500KB plain UTF-8 or 200k characters (~50k tokens) to avoid unexpected cost blowup. Document titles are capped at 300 characters, because the title is embedded with every chunk: an unbounded title could push one upload past OpenAI's 300k-tokens-per-request limit.
 2. Upload service: handles client and document uploads. Uses third-party embedder to obtain vectors for semantic search part.
 3. Search Service: handles search requests, optimizes cost and latency by caching embedding query with embedding vector.
 
