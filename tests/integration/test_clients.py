@@ -136,6 +136,31 @@ async def test_search_limit_defaults_to_10(client: AsyncClient) -> None:
     assert len(await search_clients(client, "neviswealth")) == 10
 
 
+async def test_name_match_ranks_above_older_clients_matching_elsewhere(
+    client: AsyncClient,
+) -> None:
+    # Ten older clients that also contain "john": in the last name, the first name
+    # or the email. With the default limit of 10, sorting by id alone hid John Doe.
+    for i in range(4):
+        await create(
+            client, first_name="Alice", last_name="Johnson", email=f"a{i}@example.com"
+        )
+    for i in range(3):
+        await create(
+            client, first_name="Johnny", last_name="Smith", email=f"j{i}@example.com"
+        )
+    for i in range(3):
+        await create(
+            client, first_name="Bob", last_name="Brown", email=f"bjohn{i}@example.com"
+        )
+    john = await create(client)
+
+    results = await search_clients(client, "john")
+
+    assert len(results) == 10
+    assert results[0] == john
+
+
 async def test_client_search_uses_trigram_index(connection: AsyncConnection) -> None:
     await connection.execute(text("SET LOCAL enable_seqscan = off"))
     plan = (

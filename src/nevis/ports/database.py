@@ -22,7 +22,7 @@ class Database(Protocol):
 
     async def search_clients(self, normalized_query: str, limit: int) -> list[Client]:
         """At most `limit` clients whose search_text contains the already-normalized
-        query."""
+        query, best first: earliest match position, then shortest full name."""
         ...
 
     async def client_exists(self, client_id: int) -> bool: ...

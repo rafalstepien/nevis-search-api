@@ -25,11 +25,19 @@ class FakeDatabase:
         return client
 
     async def search_clients(self, normalized_query: str, limit: int) -> list[Client]:
-        return [
-            client
+        matches = [
+            (search_text.index(normalized_query), client)
             for client, search_text in self._clients
             if normalized_query in search_text
-        ][:limit]
+        ]
+        matches.sort(
+            key=lambda match: (
+                match[0],
+                len(match[1].first_name) + len(match[1].last_name),
+                match[1].id,
+            )
+        )
+        return [client for _, client in matches][:limit]
 
     async def client_exists(self, client_id: int) -> bool:
         return any(client.id == client_id for client, _ in self._clients)

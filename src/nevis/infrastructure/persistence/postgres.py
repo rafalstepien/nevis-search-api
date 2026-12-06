@@ -51,10 +51,18 @@ class PostgresDatabase:
 
     async def search_clients(self, normalized_query: str, limit: int) -> list[Client]:
         # The query is [a-z0-9] only, so it holds no LIKE wildcards to escape.
+        # Names lead search_text, so an earlier match is a better one: name matches
+        # rank above email, description and link matches. Among equal positions the
+        # shorter name is the closer match ("john" ranks John Doe above Johnny Smith).
         statement = (
             select(models.Client)
             .where(models.Client.search_text.ilike(f"%{normalized_query}%"))
-            .order_by(models.Client.id)
+            .order_by(
+                func.strpos(models.Client.search_text, normalized_query),
+                func.length(models.Client.first_name)
+                + func.length(models.Client.last_name),
+                models.Client.id,
+            )
             .limit(limit)
         )
         async with self._session_factory() as session:
