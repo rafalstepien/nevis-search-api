@@ -139,6 +139,9 @@ def build_router(
         ),
     ) -> list[ClientResult | DocumentResult]:
         # Clients first, then documents: their relevance scores are not comparable.
+        # Sequential on purpose: the client query takes a few ms, and running it beside
+        # the document search would hold a second pool connection per request and
+        # start an embedding call even when the client half rejects a short query.
         results: list[ClientResult | DocumentResult] = []
         if type in (None, "client"):
             try:

@@ -78,8 +78,12 @@ class SearchService:
         """Hybrid search: keyword and semantic rankings merged with RRF, the best
         `limit` documents first. Falls back to keyword results alone when the embedder
         is unavailable."""
-        keyword_ids = await self._database.keyword_search(query, TOP_K_PER_RETRIEVER)
-        embedding = await self._query_embedding(query)
+        # The embedding lookup (cache, maybe OpenAI) does not touch the database, so the
+        # keyword query runs meanwhile.
+        keyword_ids, embedding = await asyncio.gather(
+            self._database.keyword_search(query, TOP_K_PER_RETRIEVER),
+            self._query_embedding(query),
+        )
         nearest = (
             []
             if embedding is None
