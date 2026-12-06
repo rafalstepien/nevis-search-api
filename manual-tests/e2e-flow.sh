@@ -46,7 +46,7 @@ echo "== 1. health"
 show . "$BASE_URL/health"                                   # 200 {"status":"ok","database":"ok"}
 
 echo "== 2. client search"
-search client "john"                                        # John Doe
+search client "john"                                        # John Doe first (name starts with it), then Mark Johnson
 search client "Nevis Wealth"                                # John Doe and Rafał Stępień (email domain)
 search client "Stepien"                                     # Rafał Stępień, accents ignored
 search client "rafal stepien"                               # Rafał Stępień, full name
@@ -59,6 +59,7 @@ echo "== 3. document upload"
 upload "$JOHN" '{"title": "Broker confirmation", "content": "Bought 10 shares of Nestlé, order NST-2024-881."}'  # 201, adds a document each run
 upload 999999 '{"title": "Orphan", "content": "No such client."}'                                               # 404
 upload "$JOHN" '{"title": "Blank", "content": "   "}'                                                           # 422
+upload "$JOHN" "$(jq -n --arg t "$(printf 'x%.0s' {1..301})" '{title: $t, content: "Too long a title."}')"      # 422, title over 300 characters
 upload "$JOHN" "$(jq -n --arg c "$(head -c 200001 /dev/zero | tr '\0' a)" '{title: "Huge", content: $c}')"       # 413, over 200k characters
 
 echo "== 4. keyword search (exact codes)"

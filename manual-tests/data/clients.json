@@ -19,5 +19,12 @@
     "email": "anna.mueller@example.ch",
     "description": "Cross-border tax situation, Swiss resident",
     "social_links": []
+  },
+  {
+    "first_name": "Mark",
+    "last_name": "Johnson",
+    "email": "mark.johnson@example.com",
+    "description": "Retired, income-focused portfolio",
+    "social_links": []
   }
 ]
