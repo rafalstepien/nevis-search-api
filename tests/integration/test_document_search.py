@@ -10,6 +10,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from nevis.infrastructure import FakeCache, FakeEmbedder
+from nevis.services.search.service import TOP_K_PER_RETRIEVER
+from nevis.services.upload.chunking import chunk_text
 
 UTILITY_BILL = {
     "title": "Utility bill",
@@ -165,6 +167,69 @@ async def test_document_with_several_matching_chunks_appears_once(
     assert ids(await search(client, "INV-2024-0042")) == [document_id]
 
 
+# A long statement whose every chunk matches "bank statement" strongly: more chunks than
+# either retriever keeps, so ranking chunks instead of documents would fill every slot.
+LONG_STATEMENT = {
+    "title": "Bank statement",
+    "content": "\n\n".join(
+        f"Bank statement line {i}: bank statement entry, bank statement total. " * 25
+        for i in range(70)
+    ),
+}
+SMALL_STATEMENTS = [
+    {
+        "title": f"Letter {i}",
+        "content": f"Attached is the bank statement for client {i}.",
+    }
+    for i in range(5)
+]
+
+
+def long_statement_chunks() -> list[str]:
+    chunks = chunk_text(LONG_STATEMENT["content"])
+    assert len(chunks) > TOP_K_PER_RETRIEVER
+    return [f"{LONG_STATEMENT['title']}\n\n{chunk}" for chunk in chunks]
+
+
+async def test_long_document_does_not_push_others_out_of_keyword_results(
+    client: AsyncClient,
+) -> None:
+    long_statement_chunks()  # checks the setup is long enough
+    client_id = await create_client(client)
+    long_id = await upload(client, client_id, LONG_STATEMENT)
+    small_ids = [await upload(client, client_id, d) for d in SMALL_STATEMENTS]
+
+    response = await client.get(
+        "/search", params={"q": "bank statement", "type": "document", "limit": 10}
+    )
+
+    assert response.status_code == 200, response.text
+    assert sorted(ids(response.json())) == sorted([long_id, *small_ids])
+
+
+async def test_long_document_does_not_push_others_out_of_semantic_results(
+    client: AsyncClient, embedder: FakeEmbedder
+) -> None:
+    # Every chunk of the long statement is nearer to the query (similarity 1) than any
+    # small statement (similarity 0.8), and the queries share no word with the texts.
+    for chunk in long_statement_chunks():
+        embedder.vectors[chunk] = ADDRESS_VECTOR
+    near_vector = [0.8, 0.6] + [0.0] * 1534
+    for document in SMALL_STATEMENTS:
+        embedder.vectors[f"{document['title']}\n\n{document['content']}"] = near_vector
+    embedder.vectors["proof of funds"] = ADDRESS_VECTOR
+    client_id = await create_client(client)
+    long_id = await upload(client, client_id, LONG_STATEMENT)
+    small_ids = [await upload(client, client_id, d) for d in SMALL_STATEMENTS]
+
+    response = await client.get(
+        "/search", params={"q": "proof of funds", "type": "document", "limit": 10}
+    )
+
+    assert response.status_code == 200, response.text
+    assert ids(response.json()) == [long_id, *small_ids]
+
+
 async def test_search_works_when_the_cache_is_down(
     client: AsyncClient, embedder: FakeEmbedder, cache: FakeCache
 ) -> None:
@@ -212,6 +277,6 @@ async def test_search_logs_why_documents_were_found_or_missed(
     await search(client, "address proof")
 
     assert caplog.messages[-1] == (
-        "document search: keyword 0 chunks; semantic 1/2 chunks >= 0.3, "
+        "document search: keyword 0 documents; semantic 1/2 documents >= 0.3, "
         f"best 1.000 (document {bill_id}); 1 documents [{bill_id}]"
     )

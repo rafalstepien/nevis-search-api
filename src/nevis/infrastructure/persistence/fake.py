@@ -55,23 +55,34 @@ class FakeDatabase:
         return document
 
     async def keyword_search(self, query: str, limit: int) -> list[int]:
+        # Documents with the most matching chunks first, standing in for ts_rank.
         words = query.lower().split()
-        return [
-            document.id
+        counts = [
+            (
+                sum(
+                    all(word in chunk.text.lower() for word in words)
+                    for chunk in chunks
+                ),
+                document.id,
+            )
             for document, chunks in self._documents
-            for chunk in chunks
-            if words and all(word in chunk.text.lower() for word in words)
-        ][:limit]
+        ]
+        ranked = sorted(
+            ((count, id) for count, id in counts if words and count),
+            key=lambda pair: (-pair[0], pair[1]),
+        )
+        return [id for _, id in ranked][:limit]
 
     async def semantic_search(
         self, embedding: list[float], limit: int
     ) -> list[tuple[int, float]]:
+        # Vectors are unit length, so the dot product is the cosine similarity.
         scored = [
-            (document.id, math.sumprod(embedding, chunk.embedding))
+            (document.id, max(math.sumprod(embedding, c.embedding) for c in chunks))
             for document, chunks in self._documents
-            for chunk in chunks
-        ]  # vectors are unit length, so the dot product is the cosine similarity
-        scored.sort(key=lambda pair: pair[1], reverse=True)
+            if chunks
+        ]
+        scored.sort(key=lambda pair: (-pair[1], pair[0]))
         return scored[:limit]
 
     async def get_documents(self, ids: list[int]) -> list[Document]:

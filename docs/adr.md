@@ -88,6 +88,8 @@ Example: "Rafał Stępień ,.." -- becomes ---> "rafalstepien"
 In practice the `Client` entity in the database contains `search_text` column that concats all normalized client attributes, indexed with GIN index that speeds up `LIKE %pattern%` queries. Each `Chunk` is linked with its parent `Document` and contains two vectors: tsvector and embedding. Each chunk is prefixed with its parent document title before embedding.
 
 
+Both retrievers rank documents, not chunks: each document is scored by its best-matching chunk (`GROUP BY document_id`), so one long document split into hundreds of chunks cannot fill all the result slots. The trade-off is that the semantic query is an exact scan over every chunk, since the HNSW index only serves a plain `ORDER BY distance LIMIT k`. That is fast enough up to roughly a million chunks; past that, the nearest chunks should be taken in an index-served subquery (with `hnsw.iterative_scan`, so `hnsw.ef_search` does not cap the results) and grouped afterwards.
+
 #### Combining the search results
 Both search results produce separate rankings of matched documents that are then combined using RRF that basically puts higher in the final ranking documents that score high in both search results.
 The document results additionally contain `score` attribute that explains results ranking. Client results do not contain `score`.

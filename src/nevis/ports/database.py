@@ -34,15 +34,15 @@ class Database(Protocol):
         ...
 
     async def keyword_search(self, query: str, limit: int) -> list[int]:
-        """Document ids of the `limit` chunks that best match the query's words, best
-        first. A document repeats once per matching chunk."""
+        """Ids of the `limit` documents that best match the query's words, ranked by
+        each document's best chunk, best first."""
         ...
 
     async def semantic_search(
         self, embedding: list[float], limit: int
     ) -> list[tuple[int, float]]:
-        """(document id, cosine similarity) of the `limit` chunks nearest to the
-        embedding, best first. A document repeats once per chunk."""
+        """(document id, cosine similarity) of the `limit` documents nearest to the
+        embedding, each scored by its nearest chunk, best first."""
         ...
 
     async def get_documents(self, ids: list[int]) -> list[Document]:

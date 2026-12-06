@@ -110,10 +110,16 @@ class PostgresDatabase:
 
     async def keyword_search(self, query: str, limit: int) -> list[int]:
         tsquery = func.plainto_tsquery("simple", query)
+        # Ranked per document, by its best chunk: ranking chunks would let one long
+        # document fill every slot of the limit.
         statement = (
             select(models.Chunk.document_id)
             .where(models.Chunk.tsv.op("@@")(tsquery))
-            .order_by(func.ts_rank(models.Chunk.tsv, tsquery).desc(), models.Chunk.id)
+            .group_by(models.Chunk.document_id)
+            .order_by(
+                func.max(func.ts_rank(models.Chunk.tsv, tsquery)).desc(),
+                models.Chunk.document_id,
+            )
             .limit(limit)
         )
         async with self._session_factory() as session:
@@ -122,11 +128,18 @@ class PostgresDatabase:
     async def semantic_search(
         self, embedding: list[float], limit: int
     ) -> list[tuple[int, float]]:
-        distance = models.Chunk.embedding.cosine_distance(embedding)
-        # Plain ORDER BY distance LIMIT k, the shape the HNSW index serves.
+        # Ranked per document, by its nearest chunk, for the same reason as keyword
+        # search. shortcut: GROUP BY keeps Postgres off the HNSW index, so this is an
+        # exact scan over every chunk: fast enough up to roughly a million chunks.
+        # Past that, take the nearest chunks in a subquery that the index serves (with
+        # hnsw.iterative_scan, so ef_search does not cap it) and group those.
+        similarity = func.max(
+            1 - models.Chunk.embedding.cosine_distance(embedding)
+        ).label("similarity")
         statement = (
-            select(models.Chunk.document_id, 1 - distance)
-            .order_by(distance)
+            select(models.Chunk.document_id, similarity)
+            .group_by(models.Chunk.document_id)
+            .order_by(similarity.desc(), models.Chunk.document_id)
             .limit(limit)
         )
         async with self._session_factory() as session:

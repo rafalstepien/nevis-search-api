@@ -52,10 +52,10 @@ def _describe_semantic(
     if not embedded:
         return "skipped (no query embedding)"
     if not nearest:
-        return "no chunks"
+        return "no documents"
     best_id, best_score = nearest[0]
     return (
-        f"{passed}/{len(nearest)} chunks >= {MIN_SIMILARITY}, "
+        f"{passed}/{len(nearest)} documents >= {MIN_SIMILARITY}, "
         f"best {best_score:.3f} (document {best_id})"
     )
 
@@ -90,7 +90,7 @@ class SearchService:
         ids = [id for id, _ in fused]
         # The query text stays out of the logs; scores show why a document was missed.
         logger.info(
-            "document search: keyword %d chunks; semantic %s; %d documents %s",
+            "document search: keyword %d documents; semantic %s; %d documents %s",
             len(keyword_ids),
             _describe_semantic(nearest, embedding is not None, len(semantic_ids)),
             len(ids),
