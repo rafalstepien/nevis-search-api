@@ -91,7 +91,9 @@ class UploadService:
         if not await self._database.client_exists(client_id):
             raise ClientNotFoundError(client_id)
 
-        texts = chunk_text(content)
+        # Tokenizing a full-size document is 100+ ms of CPU work: in a worker thread it
+        # does not stall the event loop, and with it every other request.
+        texts = await asyncio.to_thread(chunk_text, content)
         # The title is embedded with every chunk but stored only once per chunk, unprefixed.
         embeddings = await embed_with_retry(
             self._embedder, [f"{new_document.title}\n\n{t}" for t in texts]
